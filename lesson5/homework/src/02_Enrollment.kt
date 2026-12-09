@@ -30,4 +30,24 @@ data class Enrollment(
  * Подсказка: сделай рабочую копию лимитов через toMutableMap(). После выбора
  * кружка он точно есть в карте остатков, поэтому можно использовать getValue.
  */
-fun enroll(applications: List<Application>, limits: Map<String, Int>): Enrollment = TODO("Задание 2")
+fun enroll(applications: List<Application>, limits: Map<String, Int>): Enrollment {
+    val assigned = mutableMapOf<String, String>()
+    val waiting = mutableListOf<String>()
+    val remaining = limits.toMutableMap()
+    for (i in applications) {
+        val name = i.student
+        val preference = i.preferences
+        val club = findClub(preference, remaining)
+        if (club != null) {
+            assigned[name] = club
+            remaining[club] = remaining.getValue(club) - 1
+        } else {
+            waiting.add(name)
+        }
+    }
+    return Enrollment(
+        assigned = assigned,
+        waiting = waiting,
+        remaining = remaining
+    )
+}
